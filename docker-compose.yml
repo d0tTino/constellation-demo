@@ -1,0 +1,27 @@
+version: "3.8"
+services:
+  nats:
+    image: nats:2.10-alpine
+    ports:
+      - "4222:4222"
+  orchestrator:
+    build: ./orchestrator
+    depends_on:
+      - nats
+    environment:
+      - NATS_SERVER=nats://nats:4222
+    ports:
+      - "8000:8000"
+  observer:
+    build: ./observer
+    depends_on:
+      - nats
+      - orchestrator
+    environment:
+      - NATS_SERVER=nats://nats:4222
+  memory_stub:
+    build: ./memory_stub
+    depends_on:
+      - nats
+    environment:
+      - NATS_SERVER=nats://nats:4222
